@@ -1,0 +1,28 @@
+[package]
+name = "brain"
+version = "0.1.0"
+edition = "2021"
+
+# rusqlite and tantivy both build native C through the `cc` crate
+# (libsqlite3-sys, and zstd-sys under tantivy). That needs a real C
+# toolchain, which this machine gained on 2026-08-12: WinLibs mingw-w64
+# (gcc 16.1.0, binutils 2.47) installed per user via winget, MSVCRT
+# variant to match what rustc's x86_64-pc-windows-gnu target links
+# against. Its bin directory must be on PATH for cargo build to work; the
+# stable-gnu self-contained toolchain has no cc1 and no assembler.
+#
+# Cargo.lock is COMMITTED and one pin in it is load-bearing, so do not
+# `cargo update` casually: winapi-util is held at 0.1.9. From 0.1.10 it
+# takes windows-sys 0.61, which links the Win32 imports with `raw-dylib`,
+# and raw-dylib makes rustc call dlltool, which calls the GNU assembler.
+# This machine's stable-gnu toolchain ships neither `as` nor `cc1`, so the
+# build dies with "error calling dlltool". windows-sys 0.59 ships prebuilt
+# import libraries instead and needs no assembler. Same walkdir, same API.
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_yaml = "0.9"
+serde_json = "1"
+rusqlite = { version = "0.40", features = ["bundled"] }
+tantivy = "0.26"
+sha2 = "0.10"
+walkdir = "2"

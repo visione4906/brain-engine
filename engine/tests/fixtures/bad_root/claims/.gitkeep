@@ -1,0 +1,3 @@
+the loader walks claims/ and practices/ together, so this directory has to
+exist for the bad_root fixture even though the failure it proves is in
+practices/. git does not track empty directories.
